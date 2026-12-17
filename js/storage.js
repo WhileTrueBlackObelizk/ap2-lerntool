@@ -18,7 +18,8 @@
   function lsRemove(key) { try { if (root.localStorage) root.localStorage.removeItem(PREFIX + key); } catch (e) { /* ignore */ } }
 
   var S = (App.store = {});
-  S.DEFAULT_SETTINGS = { examDate: "2026-11-25", dailyGoal: 20, model: "claude-opus-5-5", theme: "auto", autoSave: true };
+  S.DEFAULT_SETTINGS = { examDate: "2027-04-28", dailyGoal: 20, model: "claude-opus-5-5", theme: "auto", autoSave: true };
+  var OLD_EXAM_DEFAULT = "2026-11-25"; // alter Standard-Prüfungstermin, ältere Speicherstände werden migriert
   S.KEYS = ["settings", "progress", "log", "exams", "genStats", "aiQuestions", "aiExams", "placements", "profileHist", "examRun"];
   S.KEYS.push("fgProject", "fgLog"); // Fachgespräch-Training (Projektdaten = Eingaben, fgLog = Verlauf)
   S.saveFailed = false;
@@ -44,6 +45,7 @@
     var st = (S.state = {});
     var s = S.read("settings", {}) || {};
     st.settings = Object.assign({}, S.DEFAULT_SETTINGS, typeof s === "object" ? s : {});
+    if (st.settings.examDate === OLD_EXAM_DEFAULT && OLD_EXAM_DEFAULT < U.today()) st.settings.examDate = S.DEFAULT_SETTINGS.examDate;
     st.progress = obj(S.read("progress", {}));
     st.log = obj(S.read("log", {}));
     st.exams = arr(S.read("exams", []));
